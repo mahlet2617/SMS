@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" role="img" aria-labelledby="title desc">
+  <title id="title">Modern university campus</title>
+  <desc id="desc">A stylized modern university building with trees and students</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#315EAA"/><stop offset="1" stop-color="#20B8C9"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#DFF8FC"/><stop offset="1" stop-color="#9DDDE6"/></linearGradient>
+  </defs>
+  <rect width="760" height="520" rx="28" fill="url(#sky)" opacity=".22"/>
+  <circle cx="646" cy="86" r="42" fill="#fff" opacity=".18"/>
+  <path d="M0 402c144-62 259-38 364 9 121 54 256 35 396-29v138H0z" fill="#142B4A" opacity=".18"/>
+  <path d="M118 355h522v95H118z" fill="#fff" opacity=".95"/>
+  <path d="M94 355h570l-36-40H132z" fill="#142B4A"/>
+  <path d="M184 215h390v140H184z" fill="#fff"/>
+  <path d="M168 215h422l-40-46H208z" fill="#315EAA"/>
+  <path d="M337 164h84l38-42H299z" fill="#142B4A"/>
+  <rect x="365" y="104" width="28" height="53" fill="#20B8C9"/>
+  <circle cx="379" cy="95" r="14" fill="#fff"/>
+  <rect x="220" y="249" width="64" height="106" rx="4" fill="url(#glass)"/>
+  <rect x="313" y="249" width="64" height="106" rx="4" fill="url(#glass)"/>
+  <rect x="406" y="249" width="64" height="106" rx="4" fill="url(#glass)"/>
+  <rect x="499" y="249" width="40" height="106" rx="4" fill="url(#glass)"/>
+  <path d="M285 355h187v95H285z" fill="#142B4A"/>
+  <path d="M325 355h107v95H325z" fill="#315EAA"/>
+  <circle cx="410" cy="405" r="5" fill="#20B8C9"/>
+  <g fill="#20A779"><circle cx="80" cy="374" r="42"/><circle cx="680" cy="367" r="52"/></g>
+  <g fill="#142B4A" opacity=".8"><rect x="72" y="364" width="16" height="86"/><rect x="672" y="362" width="16" height="88"/></g>
+  <g fill="#fff"><circle cx="143" cy="416" r="13"/><circle cx="621" cy="416" r="13"/><path d="M126 450c5-23 29-23 34 0M604 450c5-23 29-23 34 0"/></g>
+</svg>

@@ -1,0 +1,227 @@
+CREATE DATABASE IF NOT EXISTS sms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE sms;
+
+CREATE TABLE roles (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(32) NOT NULL UNIQUE,
+  description VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE permissions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(64) NOT NULL UNIQUE,
+  description VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE role_permissions (
+  role_id INT UNSIGNED NOT NULL,
+  permission_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (role_id, permission_id),
+  FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE,
+  FOREIGN KEY (permission_id) REFERENCES permissions(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  role_id INT UNSIGNED NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  last_login_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (role_id) REFERENCES roles(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE password_resets (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_password_resets_expiry (expires_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE departments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  code VARCHAR(20) NOT NULL UNIQUE,
+  description TEXT NULL,
+  head_user_id INT UNSIGNED NULL,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (head_user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE students (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL UNIQUE,
+  department_id INT UNSIGNED NOT NULL,
+  student_id VARCHAR(32) NOT NULL UNIQUE,
+  phone VARCHAR(32) NULL,
+  study_year TINYINT UNSIGNED NOT NULL,
+  registration_date DATE NOT NULL,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+  FOREIGN KEY (department_id) REFERENCES departments(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE instructors (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL UNIQUE,
+  department_id INT UNSIGNED NOT NULL,
+  employee_id VARCHAR(32) NOT NULL UNIQUE,
+  phone VARCHAR(32) NULL,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+  FOREIGN KEY (department_id) REFERENCES departments(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE academic_years (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(32) NOT NULL UNIQUE,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  CONSTRAINT chk_academic_year_dates CHECK (end_date > start_date)
+) ENGINE=InnoDB;
+
+CREATE TABLE semesters (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  academic_year_id INT UNSIGNED NOT NULL,
+  name VARCHAR(32) NOT NULL,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  UNIQUE KEY uq_semester_year_name (academic_year_id, name),
+  FOREIGN KEY (academic_year_id) REFERENCES academic_years(id),
+  CONSTRAINT chk_semester_dates CHECK (end_date > start_date)
+) ENGINE=InnoDB;
+
+CREATE TABLE courses (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  department_id INT UNSIGNED NOT NULL,
+  semester_id INT UNSIGNED NOT NULL,
+  code VARCHAR(32) NOT NULL UNIQUE,
+  name VARCHAR(160) NOT NULL,
+  credit_hours TINYINT UNSIGNED NOT NULL,
+  capacity INT UNSIGNED NOT NULL DEFAULT 40,
+  description TEXT NULL,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (department_id) REFERENCES departments(id),
+  FOREIGN KEY (semester_id) REFERENCES semesters(id),
+  CONSTRAINT chk_course_capacity CHECK (capacity > 0),
+  CONSTRAINT chk_course_credits CHECK (credit_hours > 0)
+) ENGINE=InnoDB;
+
+CREATE TABLE course_instructors (
+  course_id INT UNSIGNED NOT NULL,
+  instructor_id INT UNSIGNED NOT NULL,
+  assigned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (course_id, instructor_id),
+  FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
+  FOREIGN KEY (instructor_id) REFERENCES instructors(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE enrollments (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  student_id INT UNSIGNED NOT NULL,
+  course_id INT UNSIGNED NOT NULL,
+  status ENUM('pending','approved','rejected','cancelled') NOT NULL DEFAULT 'approved',
+  enrolled_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_student_course (student_id, course_id),
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  FOREIGN KEY (course_id) REFERENCES courses(id),
+  INDEX idx_enrollment_course_status (course_id, status)
+) ENGINE=InnoDB;
+
+CREATE TABLE grading_rules (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(64) NOT NULL,
+  min_score DECIMAL(5,2) NOT NULL,
+  max_score DECIMAL(5,2) NOT NULL,
+  letter VARCHAR(3) NOT NULL,
+  grade_points DECIMAL(3,2) NOT NULL,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  UNIQUE KEY uq_grading_rule_letter (letter),
+  CONSTRAINT chk_grading_range CHECK (min_score >= 0 AND max_score <= 100 AND max_score >= min_score)
+) ENGINE=InnoDB;
+
+CREATE TABLE grades (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  enrollment_id BIGINT UNSIGNED NOT NULL UNIQUE,
+  score DECIMAL(5,2) NOT NULL,
+  letter_grade VARCHAR(3) NOT NULL,
+  grade_points DECIMAL(3,2) NOT NULL,
+  entered_by INT UNSIGNED NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (enrollment_id) REFERENCES enrollments(id) ON DELETE CASCADE,
+  FOREIGN KEY (entered_by) REFERENCES users(id),
+  CONSTRAINT chk_grade_score CHECK (score >= 0 AND score <= 100)
+) ENGINE=InnoDB;
+
+CREATE TABLE attendance_sessions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  course_id INT UNSIGNED NOT NULL,
+  session_date DATE NOT NULL,
+  topic VARCHAR(160) NULL,
+  created_by INT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_course_session_date (course_id, session_date),
+  FOREIGN KEY (course_id) REFERENCES courses(id),
+  FOREIGN KEY (created_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE attendance (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  session_id BIGINT UNSIGNED NOT NULL,
+  student_id INT UNSIGNED NOT NULL,
+  status ENUM('present','absent','late','excused') NOT NULL,
+  notes VARCHAR(255) NULL,
+  updated_by INT UNSIGNED NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_attendance_session_student (session_id, student_id),
+  FOREIGN KEY (session_id) REFERENCES attendance_sessions(id) ON DELETE CASCADE,
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  FOREIGN KEY (updated_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE notifications (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  message TEXT NOT NULL,
+  type VARCHAR(32) NOT NULL DEFAULT 'info',
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_notifications_user_read (user_id, is_read, created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE audit_logs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NULL,
+  action VARCHAR(64) NOT NULL,
+  description TEXT NOT NULL,
+  ip_address VARCHAR(45) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_audit_action_time (action, created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE system_settings (
+  setting_key VARCHAR(64) PRIMARY KEY,
+  setting_value TEXT NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;

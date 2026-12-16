@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core;
+
+abstract class Controller
+{
+    protected function json(mixed $data, int $status = 200): never
+    {
+        http_response_code($status);
+        header('Content-Type: application/json');
+        echo json_encode($data, JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    protected function redirect(string $path): never
+    {
+        header('Location: ' . $path);
+        exit;
+    }
+
+    protected function csrf(): void
+    {
+        if (!Csrf::verify($_POST['_csrf'] ?? null)) {
+            $this->json(['error' => 'Invalid CSRF token.'], 419);
+        }
+    }
+
+    protected function requireRole(array $roles): void
+    {
+        $role = Session::get('role');
+        if (!is_string($role) || !in_array($role, $roles, true)) {
+            http_response_code(403);
+            require __DIR__ . '/../../views/errors/403.php';
+            exit;
+        }
+    }
+
+    protected function requireAuth(): void
+    {
+        if (!Session::get('user_id')) {
+            Session::flash('error', 'Please sign in to continue.');
+            $this->redirect('/login');
+        }
+    }
+
+    protected function view(string $template, array $data = []): void
+    {
+        extract($data);
+        require __DIR__ . '/../../views/layout.php';
+    }
+}
