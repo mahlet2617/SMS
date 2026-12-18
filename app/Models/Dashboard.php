@@ -125,4 +125,53 @@ final class Dashboard extends Model
             'current_semester' => $semester['name'] ?? 'Not assigned',
         ];
     }
+
+    public function departmentHead(int $userId): array
+    {
+        $department = $this->fetch(
+            'SELECT id,name FROM departments WHERE head_user_id=:user LIMIT 1',
+            ['user' => $userId]
+        );
+        if ($department === null) {
+            return [
+                'students' => 0, 'instructors' => 0, 'courses' => 0, 'departments' => 0,
+                'trends' => ['students' => null, 'instructors' => null, 'courses' => null, 'departments' => null],
+                'enrollment_trend' => ['labels' => [], 'values' => []],
+                'student_distribution' => [],
+                'recent_registrations' => [],
+                'recent_activity' => [],
+                'department_options' => [],
+            ];
+        }
+        $departmentId = (int) $department['id'];
+        $students = (int) $this->fetch(
+            'SELECT COUNT(*) AS total FROM students WHERE department_id=:department',
+            ['department' => $departmentId]
+        )['total'];
+        $instructors = (int) $this->fetch(
+            'SELECT COUNT(*) AS total FROM instructors WHERE department_id=:department',
+            ['department' => $departmentId]
+        )['total'];
+        $courses = (int) $this->fetch(
+            'SELECT COUNT(*) AS total FROM courses WHERE department_id=:department',
+            ['department' => $departmentId]
+        )['total'];
+        return [
+            'students' => $students,
+            'instructors' => $instructors,
+            'courses' => $courses,
+            'departments' => 1,
+            'trends' => ['students' => null, 'instructors' => null, 'courses' => null, 'departments' => null],
+            'enrollment_trend' => ['labels' => [], 'values' => []],
+            'student_distribution' => [['name' => $department['name'], 'total' => $students]],
+            'recent_registrations' => $this->fetchAll(
+                'SELECT s.id,s.student_id,u.name,u.email,s.registration_date,d.name AS department_name
+                 FROM students s JOIN users u ON u.id=s.user_id JOIN departments d ON d.id=s.department_id
+                 WHERE s.department_id=:department ORDER BY s.created_at DESC LIMIT 6',
+                ['department' => $departmentId]
+            ),
+            'recent_activity' => [],
+            'department_options' => [$department],
+        ];
+    }
 }

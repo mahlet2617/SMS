@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 use App\Controllers\AttendanceController;
+use App\Controllers\AcademicFoundationController;
+use App\Controllers\AssessmentController;
+use App\Controllers\AcademicResultsController;
+use App\Controllers\RbacController;
+use App\Controllers\AnnouncementController;
+use App\Controllers\GradeWorkflowController;
+use App\Controllers\AnalyticsController;
 use App\Controllers\AuditController;
 use App\Controllers\AuthController;
 use App\Controllers\CourseController;
@@ -72,6 +79,30 @@ $router->post('/notifications/read', [NotificationController::class, 'read']);
 $router->get('/reports', [ReportController::class, 'index']);
 $router->get('/reports/transcript', [ReportController::class, 'transcript']);
 $router->get('/reports/export', [ReportController::class, 'export']);
+$router->get('/reports/export/excel', [ReportController::class, 'excel']);
+$router->get('/reports/export/pdf', [ReportController::class, 'pdf']);
+$router->get('/reports/export/xlsx', [ReportController::class, 'xlsx']);
 $router->get('/audit', [AuditController::class, 'index']);
 $router->get('/settings', [SettingsController::class, 'index']);
 $router->post('/settings', [SettingsController::class, 'update']);
+
+$router->get('/academic', [AcademicFoundationController::class, 'index']);
+$router->post('/academic', [AcademicFoundationController::class, 'store']);
+
+$router->get('/assessments', [AssessmentController::class, 'index']);
+$router->post('/assessments', [AssessmentController::class, 'store']);
+$router->post('/assessments/score', [AssessmentController::class, 'score']);
+$router->post('/assessments/publish', [AssessmentController::class, 'publish']);
+
+$router->get('/academic-results', [AcademicResultsController::class, 'index']);
+$router->post('/academic-results/calculate', [AcademicResultsController::class, 'calculate']);
+
+$router->get('/rbac', [RbacController::class, 'index']);
+$router->post('/rbac', [RbacController::class, 'update']);
+
+$router->get('/announcements', [AnnouncementController::class, 'index']);
+
+$router->get('/grade-workflow', [GradeWorkflowController::class, 'index']);
+$router->post('/grade-workflow/approve', [GradeWorkflowController::class, 'approve']);
+
+$router->get('/analytics', [AnalyticsController::class, 'index']);

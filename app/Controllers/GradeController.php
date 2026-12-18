@@ -16,7 +16,7 @@ final class GradeController extends Controller
     public function index(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin','instructor']);
+        $this->requirePermission(['grades.view','grades.create','grades.update']);
         $courseId = (int) ($_GET['course_id'] ?? 0);
         if ($courseId === 0) {
             $role = (string) Session::get('role');
@@ -32,7 +32,7 @@ final class GradeController extends Controller
             $this->redirect('/courses');
         }
         if ((string) Session::get('role') === 'instructor' && !(new Course())->isInstructorForCourse($courseId, (int) Session::get('user_id'))) {
-            $this->requireRole(['admin']);
+            $this->requirePermission('grades.view');
         }
         $this->view('grades/index', [
             'title' => 'Grade entry',
@@ -44,7 +44,7 @@ final class GradeController extends Controller
     public function save(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin','instructor']);
+        $this->requirePermission(['grades.create','grades.update']);
         $this->csrf();
         $courseId = (int) ($_POST['course_id'] ?? 0);
         $enrollmentId = (int) ($_POST['enrollment_id'] ?? 0);

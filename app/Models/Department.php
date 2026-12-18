@@ -41,4 +41,20 @@ final class Department extends Model
             'SELECT d.name,COUNT(DISTINCT s.id) AS students,COUNT(DISTINCT i.id) AS instructors,COUNT(DISTINCT c.id) AS courses FROM departments d LEFT JOIN students s ON s.department_id=d.id LEFT JOIN instructors i ON i.department_id=d.id LEFT JOIN courses c ON c.department_id=d.id GROUP BY d.id,d.name ORDER BY d.name'
         );
     }
+
+    public function statsById(int $departmentId): array
+    {
+        $row = $this->fetch(
+            'SELECT d.name,COUNT(DISTINCT s.id) AS students,COUNT(DISTINCT i.id) AS instructors,
+                    COUNT(DISTINCT c.id) AS courses
+             FROM departments d
+             LEFT JOIN students s ON s.department_id=d.id
+             LEFT JOIN instructors i ON i.department_id=d.id
+             LEFT JOIN courses c ON c.department_id=d.id
+             WHERE d.id=:department
+             GROUP BY d.id,d.name',
+            ['department' => $departmentId]
+        );
+        return $row ?? [];
+    }
 }

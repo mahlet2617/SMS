@@ -17,7 +17,7 @@ final class CourseController extends Controller
     public function index(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin','instructor','student']);
+        $this->requirePermission(['courses.view','enrollments.view']);
         $query = trim((string) ($_GET['q'] ?? ''));
         $department = (int) ($_GET['department'] ?? 0);
         $role = (string) Session::get('role');
@@ -37,7 +37,7 @@ final class CourseController extends Controller
     public function create(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('courses.create');
         $this->view('courses/form', [
             'title' => 'Create course',
             'departments' => (new Department())->all(),
@@ -51,7 +51,7 @@ final class CourseController extends Controller
     public function edit(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('courses.update');
         $id = (int) ($_GET['id'] ?? 0);
         $course = (new Course())->find($id);
         if ($course === null) {
@@ -72,7 +72,7 @@ final class CourseController extends Controller
     public function store(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('courses.create');
         $this->csrf();
         $data = [
             'department_id' => (int) ($_POST['department_id'] ?? 0),
@@ -105,7 +105,7 @@ final class CourseController extends Controller
     public function update(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('courses.update');
         $this->csrf();
         $id = (int) ($_POST['id'] ?? 0);
         $data = [
@@ -138,7 +138,7 @@ final class CourseController extends Controller
     public function deactivate(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('courses.update');
         $this->csrf();
         $id = (int) ($_POST['id'] ?? 0);
         (new Course())->deactivate($id);

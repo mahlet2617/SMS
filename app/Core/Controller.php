@@ -29,12 +29,24 @@ abstract class Controller
 
     protected function requireRole(array $roles): void
     {
-        $role = Session::get('role');
-        if (!is_string($role) || !in_array($role, $roles, true)) {
+        if (!Authorization::hasRole($roles)) {
             http_response_code(403);
             require __DIR__ . '/../../views/errors/403.php';
             exit;
         }
+    }
+
+    protected function requirePermission(string|array $permissions): void
+    {
+        $permissions = is_array($permissions) ? $permissions : [$permissions];
+        foreach ($permissions as $permission) {
+            if (Authorization::hasPermission($permission)) {
+                return;
+            }
+        }
+        http_response_code(403);
+        require __DIR__ . '/../../views/errors/403.php';
+        exit;
     }
 
     protected function requireAuth(): void

@@ -12,7 +12,7 @@ final class AuditController extends Controller
     public function index(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('audit.view');
         $this->view('audit/index', ['title' => 'Audit logs', 'logs' => (new Audit())->recent()]);
     }
 }

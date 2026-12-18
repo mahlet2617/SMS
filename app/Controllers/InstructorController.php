@@ -16,21 +16,21 @@ final class InstructorController extends Controller
     public function index(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('instructors.view');
         $this->view('instructors/index', ['title' => 'Instructors', 'instructors' => (new Instructor())->all()]);
     }
 
     public function create(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('instructors.create');
         $this->view('instructors/form', ['title' => 'Add instructor', 'departments' => (new Department())->all(), 'instructor' => null]);
     }
 
     public function edit(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('instructors.update');
         $instructor = (new Instructor())->find((int) ($_GET['id'] ?? 0));
         if ($instructor === null) {
             Session::flash('error', 'Instructor not found.');
@@ -42,7 +42,7 @@ final class InstructorController extends Controller
     public function store(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('instructors.create');
         $this->csrf();
         $data = [
             'name' => trim((string) ($_POST['name'] ?? '')),
@@ -74,7 +74,7 @@ final class InstructorController extends Controller
     public function update(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('instructors.update');
         $this->csrf();
         $id = (int) ($_POST['id'] ?? 0);
         $data = [

@@ -16,7 +16,7 @@ final class AttendanceController extends Controller
     public function index(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin','instructor']);
+        $this->requirePermission(['attendance.view','attendance.create','attendance.update']);
         $courseId = (int) ($_GET['course_id'] ?? 0);
         if ($courseId === 0) {
             $role = (string) Session::get('role');
@@ -32,7 +32,7 @@ final class AttendanceController extends Controller
             $this->redirect('/courses');
         }
         if ((string) Session::get('role') === 'instructor' && !(new Course())->isInstructorForCourse($courseId, (int) Session::get('user_id'))) {
-            $this->requireRole(['admin']);
+            $this->requirePermission('attendance.view');
         }
         $this->view('attendance/index', [
             'title' => 'Attendance',
@@ -44,7 +44,7 @@ final class AttendanceController extends Controller
     public function save(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin','instructor']);
+        $this->requirePermission(['attendance.create','attendance.update']);
         $this->csrf();
         $courseId = (int) ($_POST['course_id'] ?? 0);
         $studentId = (int) ($_POST['student_id'] ?? 0);

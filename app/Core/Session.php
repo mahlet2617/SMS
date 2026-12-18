@@ -25,12 +25,16 @@ final class Session
         if (!isset($_SESSION['created_at'])) {
             $_SESSION['created_at'] = time();
         }
-        if (time() - (int) $_SESSION['created_at'] > $config['lifetime']) {
+        $inactiveAt = (int) ($_SESSION['last_activity'] ?? $_SESSION['created_at']);
+        if (time() - $inactiveAt > $config['lifetime']) {
             session_unset();
             session_destroy();
             session_start();
             $_SESSION['created_at'] = time();
+            $_SESSION['_flash']['error'] = 'Your session expired. Please sign in again.';
+            return;
         }
+        $_SESSION['last_activity'] = time();
     }
 
     public static function put(string $key, mixed $value): void

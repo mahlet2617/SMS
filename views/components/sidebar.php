@@ -1,22 +1,53 @@
 <?php
 
 use App\Core\Csrf;
-
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $navItems = [
-    'admin' => [
+    'super_admin' => [
         ['Dashboard','/dashboard','grid'],
         ['Students','/students','users'],
         ['Instructors','/instructors','user'],
         ['Departments','/departments','building'],
+        ['Academic','/academic','book'],
+        ['Academic Results','/academic-results','grades'],
         ['Courses','/courses','book'],
+        ['Assessments','/assessments','grades'],
         ['Enrollments','/enrollments','enrollment'],
         ['Grades','/grades','grades'],
         ['Attendance','/attendance','attendance'],
         ['Reports','/reports','reports'],
+        ['Analytics','/analytics','reports'],
         ['Notifications','/notifications','bell'],
+        ['Announcements','/announcements','reports'],
         ['Audit Logs','/audit','reports'],
         ['Settings','/settings','settings'],
+        ['Roles & Permissions','/rbac','lock'],
+    ],
+    'registrar' => [
+        ['Dashboard','/dashboard','grid'],
+        ['Academic','/academic','book'],
+        ['Academic Results','/academic-results','grades'],
+        ['Students','/students','users'],
+        ['Courses','/courses','book'],
+        ['Assessments','/assessments','grades'],
+        ['Enrollments','/enrollments','enrollment'],
+        ['Reports','/reports','reports'],
+        ['Analytics','/analytics','reports'],
+        ['Notifications','/notifications','bell'],
+        ['Announcements','/announcements','reports'],
+    ],
+    'department_head' => [
+        ['Dashboard','/dashboard','grid'],
+        ['Academic','/academic','book'],
+        ['Academic Results','/academic-results','grades'],
+        ['Students','/students','users'],
+        ['Instructors','/instructors','user'],
+        ['Courses','/courses','book'],
+        ['Assessments','/assessments','grades'],
+        ['Reports','/reports','reports'],
+        ['Analytics','/analytics','reports'],
+        ['Notifications','/notifications','bell'],
+        ['Announcements','/announcements','reports'],
     ],
     'instructor' => [
         ['Dashboard','/dashboard','grid'],
@@ -25,12 +56,14 @@ $navItems = [
         ['Attendance','/attendance','attendance'],
         ['Reports','/reports','reports'],
         ['Notifications','/notifications','bell'],
+        ['Announcements','/announcements','reports'],
     ],
     'student' => [
         ['Dashboard','/dashboard','grid'],
         ['My Courses','/courses','book'],
         ['Transcript','/reports/transcript','reports'],
         ['Notifications','/notifications','bell'],
+        ['Announcements','/announcements','reports'],
     ],
 ];
 ?>

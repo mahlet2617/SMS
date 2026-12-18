@@ -1,5 +1,9 @@
 # University Student Management System
 
+> Implementation status: an evolving, database-backed SMS is present. Phase 0
+> baseline and substantial Phase 1/academic work are implemented, but remaining
+> modules and final acceptance checks are tracked in `PROJECT_PROGRESS.md`.
+
 A database-driven university management application built with PHP 8, PDO, MySQL, Vanilla JavaScript, and responsive CSS.
 
 ## Features
@@ -71,7 +75,48 @@ For Apache, point the document root to `public/` and enable `mod_rewrite`.
 php tests/run.php
 ```
 
-The test runner uses the configured database and verifies duplicate constraints, authentication, enrollment capacity, duplicate enrollment, and grade bounds.
+The test runner mutates and deletes test records. Run it only against an
+isolated test database; never against `sms` or real application data:
+
+```bash
+DB_NAME=sms_isolated_test php tests/run.php
+```
+
+The runner verifies duplicate constraints, authentication, enrollment
+capacity, duplicate enrollment, and grade bounds.
+
+## Phase 1 migrations
+
+Review and apply migrations explicitly:
+
+```bash
+php scripts/migrate.php status
+php scripts/migrate.php up
+```
+
+Back up `sms` before applying migrations. The web application does not run
+migrations automatically.
+
+## XAMPP/Apache
+
+On XAMPP, place or link the project outside a public web root if possible and
+set Apache's document root to `/path/to/SMS/public`. Enable `mod_rewrite`,
+configure PHP PDO MySQL support, and provide DB settings through the web
+server environment or `app/Config/config.php` development defaults. Do not
+commit production passwords.
+
+## Known credential limitation
+
+The live `admin@sms.local` hash present in `sms` did not verify against the
+documented `Admin@123` value during prior authorized smoke testing. No password
+was reset or overwritten. An authorized operator must verify or provision
+demo credentials before claiming all-role demo login is ready.
+
+## Progress
+
+See `PROJECT_PROGRESS.md` for completed, remaining, modified, tested, and
+next-step work. Existing detailed audit and baseline documents are under
+`docs/`.
 
 ## Project structure
 

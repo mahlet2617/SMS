@@ -16,7 +16,7 @@ final class EnrollmentController extends Controller
     public function index(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('enrollments.view');
         $this->view('enrollments/index', [
             'title' => 'Enrollments',
             'enrollments' => (new Enrollment())->all(),
@@ -30,10 +30,11 @@ final class EnrollmentController extends Controller
         $role = (string) Session::get('role');
         $student = null;
         if ($role === 'student') {
+            $this->requirePermission('enrollments.create');
             $student = (new Student())->findByUserId((int) Session::get('user_id'));
             $studentId = $student === null ? 0 : (int) $student['id'];
         } else {
-            $this->requireRole(['admin']);
+            $this->requirePermission('enrollments.create');
             $studentId = (int) ($_POST['student_id'] ?? 0);
         }
         $courseId = (int) ($_POST['course_id'] ?? 0);
@@ -53,7 +54,7 @@ final class EnrollmentController extends Controller
     public function cancel(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('enrollments.cancel');
         $this->csrf();
         $id = (int) ($_POST['id'] ?? 0);
         (new Enrollment())->cancel($id);

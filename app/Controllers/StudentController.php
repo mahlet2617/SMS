@@ -16,7 +16,7 @@ final class StudentController extends Controller
     public function index(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('students.view');
         $query = trim((string) ($_GET['q'] ?? ''));
         $status = isset($_GET['status']) ? (int) $_GET['status'] : 1;
         $department = isset($_GET['department']) ? (int) $_GET['department'] : 0;
@@ -38,14 +38,14 @@ final class StudentController extends Controller
     public function create(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('students.create');
         $this->view('students/form', ['title' => 'Register student', 'departments' => (new Department())->all(), 'student' => null]);
     }
 
     public function edit(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('students.update');
         $id = (int) ($_GET['id'] ?? 0);
         $student = (new Student())->find($id);
         if ($student === null) {
@@ -58,7 +58,7 @@ final class StudentController extends Controller
     public function store(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('students.create');
         $this->csrf();
         $data = [
             'name' => trim((string) ($_POST['name'] ?? '')),
@@ -96,7 +96,7 @@ final class StudentController extends Controller
     public function deactivate(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('students.deactivate');
         $this->csrf();
         $id = (int) ($_POST['id'] ?? 0);
         (new Student())->deactivate($id);
@@ -108,7 +108,7 @@ final class StudentController extends Controller
     public function update(): void
     {
         $this->requireAuth();
-        $this->requireRole(['admin']);
+        $this->requirePermission('students.update');
         $this->csrf();
         $id = (int) ($_POST['id'] ?? 0);
         $data = [

@@ -17,7 +17,7 @@ final class Auth
 
         Session::regenerate();
         Session::put('user_id', (int) $user['id']);
-        Session::put('role', $user['role']);
+        Session::put('role', Authorization::canonicalRole((string) $user['role']) ?? (string) $user['role']);
         Session::put('name', $user['name']);
         Session::put('last_activity', time());
         return true;

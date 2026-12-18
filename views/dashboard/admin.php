@@ -2,7 +2,10 @@
 
 $pageTitle = 'Dashboard';
 $pageDescription = 'A live overview of university operations and academic performance.';
-$pageAction = '<div class="page-actions"><button class="button secondary" type="button" data-modal-target="quick-add-student">' . ui_icon('plus') . 'Add student</button><a class="button primary" href="/courses/create">' . ui_icon('plus') . 'Create course</a></div>';
+$role = App\Core\Session::get('role');
+$pageAction = in_array($role, ['super_admin','registrar','admin'], true)
+    ? '<div class="page-actions"><button class="button secondary" type="button" data-modal-target="quick-add-student">' . ui_icon('plus') . 'Add student</button><a class="button primary" href="/courses/create">' . ui_icon('plus') . 'Create course</a></div>'
+    : '';
 require __DIR__ . '/../components/page_header.php';
 
 $cards = [
@@ -81,6 +84,7 @@ $cards = [
     </section>
 </div>
 
+<?php if (in_array($role,['super_admin','registrar','admin'],true)): ?>
 <section class="quick-actions panel">
     <div><h2>Quick actions</h2><p>Common university administration tasks</p></div>
     <div>
@@ -109,3 +113,4 @@ $cards = [
         </form>
     </section>
 </div>
+<?php endif; ?>
