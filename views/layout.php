@@ -45,5 +45,6 @@ if (!$isAuthPage && Session::get('user_id')) {
 <?php if ($success): ?><div class="toast toast-success" data-toast><?= ui_icon('check') ?><span><?= htmlspecialchars((string) $success) ?></span></div><?php endif; ?>
 <?php if ($error): ?><div class="toast toast-error" data-toast><?= ui_icon('alert') ?><span><?= htmlspecialchars((string) $error) ?></span></div><?php endif; ?>
 <script src="/assets/js/app.js"></script>
+<script src="/assets/js/passkey.js"></script>
 </body>
 </html>

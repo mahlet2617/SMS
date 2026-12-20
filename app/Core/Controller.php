@@ -22,7 +22,14 @@ abstract class Controller
 
     protected function csrf(): void
     {
-        if (!Csrf::verify($_POST['_csrf'] ?? null)) {
+        $token = $_POST['_csrf'] ?? null;
+        if ($token === null && str_contains((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')) {
+            $body = json_decode((string) file_get_contents('php://input'), true);
+            if (is_array($body)) {
+                $token = $body['_csrf'] ?? null;
+            }
+        }
+        if (!Csrf::verify(is_string($token) ? $token : null)) {
             $this->json(['error' => 'Invalid CSRF token.'], 419);
         }
     }

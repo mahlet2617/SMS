@@ -10,6 +10,7 @@ use App\Controllers\RbacController;
 use App\Controllers\AnnouncementController;
 use App\Controllers\GradeWorkflowController;
 use App\Controllers\AnalyticsController;
+use App\Controllers\PasskeyController;
 use App\Controllers\AuditController;
 use App\Controllers\AuthController;
 use App\Controllers\CourseController;
@@ -106,3 +107,10 @@ $router->get('/grade-workflow', [GradeWorkflowController::class, 'index']);
 $router->post('/grade-workflow/approve', [GradeWorkflowController::class, 'approve']);
 
 $router->get('/analytics', [AnalyticsController::class, 'index']);
+
+$router->get('/passkeys', [PasskeyController::class, 'manage']);
+$router->get('/passkey/register/options', [PasskeyController::class, 'registerOptions']);
+$router->post('/passkey/register/verify', [PasskeyController::class, 'registerVerify']);
+$router->get('/passkey/login/options', [PasskeyController::class, 'loginOptions']);
+$router->post('/passkey/login/verify', [PasskeyController::class, 'loginVerify']);
+$router->post('/passkeys/delete', [PasskeyController::class, 'delete']);

@@ -82,6 +82,7 @@ $navItems = [
     </nav>
     <div class="sidebar-bottom">
         <a href="/password"><?= ui_icon('lock') ?><span>Change password</span></a>
+        <a href="/passkeys"><?= ui_icon('lock') ?><span>Passkeys</span></a>
         <form method="post" action="/logout">
             <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::token()) ?>">
             <button type="submit"><?= ui_icon('logout') ?><span>Sign out</span></button>

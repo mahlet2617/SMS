@@ -19,6 +19,9 @@ $visualLead = 'Manage students, faculty, courses, and academic performance from 
             <div class="form-meta"><label class="check-label"><input type="checkbox" name="remember" value="1"><span>Remember me</span></label><a href="/password/forgot">Forgot password?</a></div>
             <button type="submit" class="button primary auth-submit"><span>Sign in securely</span><?= ui_icon('arrow') ?></button>
         </form>
+        <button id="passkey-login" class="button secondary auth-submit" type="button" style="margin-top:12px">Sign in with a passkey</button>
+        <div id="passkey-login-status" role="status" style="margin-top:12px"></div>
+        <script>window.SMS_CSRF_TOKEN=<?= json_encode(App\Core\Csrf::token(), JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;</script>
         <div class="auth-footer"><span>Protected by secure role-based access</span><small>© <?= date('Y') ?> Univa University Suite</small></div>
     </div>
 </section>

@@ -85,6 +85,25 @@ DB_NAME=sms_isolated_test php tests/run.php
 The runner verifies duplicate constraints, authentication, enrollment
 capacity, duplicate enrollment, and grade bounds.
 
+## Passkey authentication
+
+Install PHP dependencies:
+
+```bash
+cd /home/lv/SMS
+composer install
+```
+
+Passkey support uses `lbuchs/webauthn`. It is additive: password login remains
+available. Register a passkey only on an HTTPS origin or a browser-trusted local
+origin such as `localhost`/`127.0.0.1`. Apply the reversible
+`20261218_009_webauthn_credentials` migration explicitly after backup:
+
+```bash
+php scripts/migrate.php status
+php scripts/migrate.php up
+```
+
 ## Phase 1 migrations
 
 Review and apply migrations explicitly:
