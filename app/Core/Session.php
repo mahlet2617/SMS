@@ -12,11 +12,15 @@ final class Session
             return;
         }
 
+        $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+        $isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+            || $forwardedProto === 'https';
+
         session_name($config['name']);
         session_set_cookie_params([
             'lifetime' => $config['lifetime'],
             'path' => '/',
-            'secure' => !empty($_SERVER['HTTPS']),
+            'secure' => $isHttps,
             'httponly' => true,
             'samesite' => 'Lax',
         ]);

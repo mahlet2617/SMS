@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+.env.*
+vendor
+tests
+docs
+*.md
+*.log
+.DS_Store

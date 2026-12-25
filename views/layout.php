@@ -4,6 +4,7 @@ use App\Core\Csrf;
 use App\Core\Session;
 use App\Models\Notification;
 
+$template = isset($template) && is_string($template) ? $template : '';
 $role = Session::get('role');
 $name = Session::get('name');
 $success = Session::flash('success');
